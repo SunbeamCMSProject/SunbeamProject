@@ -2,15 +2,7 @@ CREATE DATABASE course_mgmt;
 
 USE course_mgmt;
 
-CREATE TABLE courses (
-    course_id INT PRIMARY KEY AUTO_INCREMENT,
-    course_name VARCHAR(150) NOT NULL,
-    description TEXT,
-    start_date DATE,
-    end_date DATE,
-    total_planned_hours DECIMAL(8,2),
-    status ENUM('Active', 'Completed', 'Inactive')
-);
+
 
 CREATE TABLE modules (
     module_id INT PRIMARY KEY AUTO_INCREMENT,
