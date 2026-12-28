@@ -39,7 +39,7 @@ CREATE TABLE schedules (
     schedule_id INT PRIMARY KEY AUTO_INCREMENT,
     course_id INT NOT NULL,
     module_id INT NOT NULL,
-    staff_id INT NOT NULL,
+    user_id INT NOT NULL,
     schedule_date DATE NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
@@ -101,10 +101,7 @@ INSERT INTO modules (course_id, module_name, description, planned_hours, status)
 (3, 'GitHub Actions & Deployment', 'Automated testing, build artifacts, and cloud hosting.', 40.00, 'Ongoing');
 
 -- 4. Schedules 
-INSERT INTO schedules (
-    course_id, module_id, staff_id, schedule_date, start_time, end_time,
-    session_type, topic, status, created_by
-) VALUES
+INSERT INTO schedules (course_id, module_id, staff_id, schedule_date, start_time, end_time,session_type, topic, status, created_by) VALUES
 (1, 1, 2, '2026-12-10', '09:30:00', '11:30:00', 'LECTURE', 'Async/Await and Error Handling in Express', 'COMPLETED', 1),
 (1, 2, 2, '2026-12-14', '14:00:00', '16:30:00', 'LAB', 'Building Dynamic Lists and Forms in React', 'COMPLETED', 1),
 (2, 3, 5, '2026-11-12', '10:00:00', '12:00:00', 'LECTURE', 'Foreign Keys and Multi-Table Joins', 'COMPLETED', 1),
