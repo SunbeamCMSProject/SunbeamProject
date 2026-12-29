@@ -1,10 +1,9 @@
 
-CREATE DATABASE CMS;
+CREATE DATABASE IF NOT EXISTS CMS;
 
 USE CMS;
 
 -- 1. COURSES TABLE
-
 CREATE TABLE courses (
     course_id INT PRIMARY KEY AUTO_INCREMENT,
     course_name VARCHAR(150) NOT NULL,
@@ -23,6 +22,8 @@ VALUES
 ('Web Development', 'HTML CSS JavaScript and Node.js', '2027-01-01', '2027-03-30', 150, 'ACTIVE'),
 ('Database Engineering', 'Learn SQL and database management', '2027-01-05', '2027-03-15', 90, 'ACTIVE');
 
+
+-- 2. MODULES TABLE
 CREATE TABLE modules (
     module_id INT PRIMARY KEY AUTO_INCREMENT,
     course_id INT NOT NULL,
@@ -44,6 +45,8 @@ VALUES
 (3, 'HTML and CSS', 'Frontend development basics', 40, 'ACTIVE'),
 (4, 'SQL Basics', 'Introduction to SQL queries', 30, 'ACTIVE');
 
+
+-- 3. USERS TABLE
 CREATE TABLE users (
     user_id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
@@ -63,6 +66,8 @@ VALUES
 ('Priya Joshi', 'priya@gmail.com', 'priya123', '9876543212', 'Python Trainer', 'STAFF', 'ACTIVE'),
 ('Sneha More', 'sneha@gmail.com', 'sneha123', '9876543213', 'Web Developer Trainer', 'STAFF', 'ACTIVE');
 
+
+-- 4. SCHEDULES TABLE
 CREATE TABLE schedules (
     schedule_id INT PRIMARY KEY AUTO_INCREMENT,
     course_id INT NOT NULL,
@@ -77,10 +82,20 @@ CREATE TABLE schedules (
     created_by INT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (course_id) REFERENCES courses(course_id),
-    FOREIGN KEY (module_id) REFERENCES modules(module_id),
-    FOREIGN KEY (staff_id) REFERENCES users(user_id),
-    FOREIGN KEY (created_by) REFERENCES users(user_id)
+    CONSTRAINT fk_schedules_course
+        FOREIGN KEY (course_id) REFERENCES courses(course_id),
+
+    CONSTRAINT fk_schedules_module
+        FOREIGN KEY (module_id) REFERENCES modules(module_id),
+
+    CONSTRAINT fk_schedules_staff
+        FOREIGN KEY (staff_id) REFERENCES users(user_id),
+
+    CONSTRAINT fk_schedules_creator
+        FOREIGN KEY (created_by) REFERENCES users(user_id),
+
+    CONSTRAINT chk_schedules_time
+        CHECK (end_time > start_time)
 );
 
 INSERT INTO schedules
@@ -102,6 +117,8 @@ VALUES
 (3, 5, 4, '2027-01-03', '10:00:00', '12:00:00',
  'THEORY', 'HTML and CSS Basics', 'PLANNED', 1);
 
+
+-- 5. TEACHING LOGS TABLE
 CREATE TABLE teaching_logs (
     log_id INT PRIMARY KEY AUTO_INCREMENT,
     schedule_id INT NOT NULL,
@@ -142,6 +159,7 @@ VALUES
  'Students understood basic concepts', 'APPROVED', 1, NOW());
 
 
+-- 6. DISPLAY TABLE RECORDS
 SELECT * FROM courses;
 
 SELECT * FROM modules;
