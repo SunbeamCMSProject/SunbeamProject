@@ -1,6 +1,6 @@
 CREATE DATABASE CMS;
 USE CMS;
-
+drop database CMS;
 CREATE TABLE users (
     user_id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
@@ -39,22 +39,33 @@ CREATE TABLE schedules (
     schedule_id INT PRIMARY KEY AUTO_INCREMENT,
     course_id INT NOT NULL,
     module_id INT NOT NULL,
-    user_id INT NOT NULL,
+    staff_id INT NOT NULL,
     schedule_date DATE NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
-    session_type ENUM('LECTURE', 'LAB', 'WORKSHOP', 'REVIEW') NOT NULL DEFAULT 'LECTURE',
+    session_type ENUM('LECTURE', 'LAB', 'WORKSHOP', 'REVIEW')
+        NOT NULL DEFAULT 'LECTURE',
     topic VARCHAR(255),
-    status ENUM('SCHEDULED', 'COMPLETED', 'CANCELLED', 'RESCHEDULED') NOT NULL DEFAULT 'SCHEDULED',
+    status ENUM('SCHEDULED', 'COMPLETED', 'CANCELLED', 'RESCHEDULED')
+        NOT NULL DEFAULT 'SCHEDULED',
     created_by INT NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_schedules_course FOREIGN KEY (course_id) REFERENCES courses(course_id),
-    CONSTRAINT fk_schedules_module FOREIGN KEY (module_id) REFERENCES modules(module_id),
-    CONSTRAINT fk_schedules_staff FOREIGN KEY (staff_id) REFERENCES users(user_id),
-    CONSTRAINT fk_schedules_creator FOREIGN KEY (created_by) REFERENCES users(user_id),
-    CONSTRAINT chk_schedules_time CHECK (end_time > start_time)
-);
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
+    CONSTRAINT fk_schedules_course
+        FOREIGN KEY (course_id) REFERENCES courses(course_id),
+
+    CONSTRAINT fk_schedules_module
+        FOREIGN KEY (module_id) REFERENCES modules(module_id),
+
+    CONSTRAINT fk_schedules_staff
+        FOREIGN KEY (staff_id) REFERENCES users(user_id),
+
+    CONSTRAINT fk_schedules_creator
+        FOREIGN KEY (created_by) REFERENCES users(user_id),
+
+    CONSTRAINT chk_schedules_time
+        CHECK (end_time > start_time)
+);
 CREATE TABLE teaching_logs (
     log_id INT PRIMARY KEY AUTO_INCREMENT,
     schedule_id INT NOT NULL,
