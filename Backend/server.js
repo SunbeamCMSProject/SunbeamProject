@@ -25,5 +25,6 @@ app.use("/dashboard", dashboard);
 >>>>>>> e133ffec2432f5bb3b82f38fd38d7790a6313864
 
 app.listen(process.env.PORT,(err)=>{
+    
     console.log(`Server is running at ${process.env.PORT}`)
 })
