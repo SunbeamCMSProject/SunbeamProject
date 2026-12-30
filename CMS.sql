@@ -1,17 +1,9 @@
-CREATE DATABASE CMS;
+
+CREATE DATABASE IF NOT EXISTS CMS;
+
 USE CMS;
 
-CREATE TABLE users (
-    user_id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    phone VARCHAR(15),
-    designation VARCHAR(100),
-    role ENUM('Admin', 'Staff') NOT NULL DEFAULT 'Staff',
-    status ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Inactive'
-);
-
+-- 1. COURSES TABLE
 CREATE TABLE courses (
     course_id INT PRIMARY KEY AUTO_INCREMENT,
     course_name VARCHAR(150) NOT NULL,
@@ -19,115 +11,161 @@ CREATE TABLE courses (
     start_date DATE,
     end_date DATE,
     total_planned_hours DECIMAL(8,2),
-    status ENUM('Active', 'Completed', 'Upcoming') NOT NULL DEFAULT 'Active',
-    CONSTRAINT chk_courses_dates CHECK (end_date IS NULL OR start_date IS NULL OR end_date >= start_date),
-    CONSTRAINT chk_courses_hours CHECK (total_planned_hours IS NULL OR total_planned_hours >= 0)
+    status ENUM('ACTIVE', 'INACTIVE') DEFAULT 'ACTIVE'
 );
 
+INSERT INTO courses
+(course_name, description, start_date, end_date, total_planned_hours, status)
+VALUES
+('Java Programming', 'Learn Java programming from basics', '2026-12-01', '2027-02-28', 120, 'ACTIVE'),
+('Python Programming', 'Learn Python programming', '2026-12-10', '2027-03-10', 100, 'ACTIVE'),
+('Web Development', 'HTML CSS JavaScript and Node.js', '2027-01-01', '2027-03-30', 150, 'ACTIVE'),
+('Database Engineering', 'Learn SQL and database management', '2027-01-05', '2027-03-15', 90, 'ACTIVE');
+
+
+-- 2. MODULES TABLE
 CREATE TABLE modules (
     module_id INT PRIMARY KEY AUTO_INCREMENT,
     course_id INT NOT NULL,
     module_name VARCHAR(150) NOT NULL,
     description TEXT,
     planned_hours DECIMAL(8,2),
-    status ENUM('Ongoing', 'Upcoming', 'Completed') NOT NULL DEFAULT 'Ongoing',
-    CONSTRAINT fk_modules_course FOREIGN KEY (course_id) REFERENCES courses(course_id),
-    CONSTRAINT chk_modules_hours CHECK (planned_hours IS NULL OR planned_hours >= 0)
+    status ENUM('ACTIVE', 'INACTIVE') DEFAULT 'ACTIVE',
+
+    FOREIGN KEY (course_id) REFERENCES courses(course_id)
 );
 
+INSERT INTO modules
+(course_id, module_name, description, planned_hours, status)
+VALUES
+(1, 'Java Basics', 'Introduction to Java', 30, 'ACTIVE'),
+(1, 'OOP Concepts', 'Classes and Objects', 40, 'ACTIVE'),
+(2, 'Python Basics', 'Introduction to Python', 25, 'ACTIVE'),
+(2, 'Python Functions', 'Functions and Modules', 30, 'ACTIVE'),
+(3, 'HTML and CSS', 'Frontend development basics', 40, 'ACTIVE'),
+(4, 'SQL Basics', 'Introduction to SQL queries', 30, 'ACTIVE');
+
+
+-- 3. USERS TABLE
+CREATE TABLE users (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    phone VARCHAR(15),
+    designation VARCHAR(100),
+    role ENUM('ADMIN', 'STAFF') DEFAULT 'STAFF',
+    status ENUM('ACTIVE', 'INACTIVE') DEFAULT 'ACTIVE'
+);
+
+INSERT INTO users
+(name, email, password, phone, designation, role, status)
+VALUES
+('Rahul Patil', 'rahul@gmail.com', 'rahul123', '9876543210', 'Manager', 'ADMIN', 'ACTIVE'),
+('Amit Sharma', 'amit@gmail.com', 'amit123', '9876543211', 'Java Trainer', 'STAFF', 'ACTIVE'),
+('Priya Joshi', 'priya@gmail.com', 'priya123', '9876543212', 'Python Trainer', 'STAFF', 'ACTIVE'),
+('Sneha More', 'sneha@gmail.com', 'sneha123', '9876543213', 'Web Developer Trainer', 'STAFF', 'ACTIVE');
+
+
+-- 4. SCHEDULES TABLE
 CREATE TABLE schedules (
     schedule_id INT PRIMARY KEY AUTO_INCREMENT,
     course_id INT NOT NULL,
     module_id INT NOT NULL,
-    user_id INT NOT NULL,
+    staff_id INT NOT NULL,
     schedule_date DATE NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
-    session_type ENUM('LECTURE', 'LAB', 'WORKSHOP', 'REVIEW') NOT NULL DEFAULT 'LECTURE',
+    session_type ENUM('THEORY', 'PRACTICAL') NOT NULL,
     topic VARCHAR(255),
-    status ENUM('SCHEDULED', 'COMPLETED', 'CANCELLED', 'RESCHEDULED') NOT NULL DEFAULT 'SCHEDULED',
+    status ENUM('PLANNED', 'COMPLETED', 'CANCELLED') DEFAULT 'PLANNED',
     created_by INT NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_schedules_course FOREIGN KEY (course_id) REFERENCES courses(course_id),
-    CONSTRAINT fk_schedules_module FOREIGN KEY (module_id) REFERENCES modules(module_id),
-    CONSTRAINT fk_schedules_staff FOREIGN KEY (staff_id) REFERENCES users(user_id),
-    CONSTRAINT fk_schedules_creator FOREIGN KEY (created_by) REFERENCES users(user_id),
-    CONSTRAINT chk_schedules_time CHECK (end_time > start_time)
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_schedules_course
+        FOREIGN KEY (course_id) REFERENCES courses(course_id),
+
+    CONSTRAINT fk_schedules_module
+        FOREIGN KEY (module_id) REFERENCES modules(module_id),
+
+    CONSTRAINT fk_schedules_staff
+        FOREIGN KEY (staff_id) REFERENCES users(user_id),
+
+    CONSTRAINT fk_schedules_creator
+        FOREIGN KEY (created_by) REFERENCES users(user_id),
+
+    CONSTRAINT chk_schedules_time
+        CHECK (end_time > start_time)
 );
 
+INSERT INTO schedules
+(course_id, module_id, staff_id, schedule_date,
+ start_time, end_time, session_type, topic, status, created_by)
+VALUES
+(1, 1, 2, '2026-12-30', '09:00:00', '11:00:00',
+ 'THEORY', 'Introduction to Java', 'PLANNED', 1),
+
+(1, 2, 2, '2026-12-31', '11:00:00', '13:00:00',
+ 'PRACTICAL', 'Classes and Objects', 'PLANNED', 1),
+
+(2, 3, 3, '2027-01-01', '09:00:00', '11:00:00',
+ 'THEORY', 'Python Introduction', 'PLANNED', 1),
+
+(2, 4, 3, '2027-01-02', '11:00:00', '13:00:00',
+ 'PRACTICAL', 'Python Functions', 'PLANNED', 1),
+
+(3, 5, 4, '2027-01-03', '10:00:00', '12:00:00',
+ 'THEORY', 'HTML and CSS Basics', 'PLANNED', 1);
+
+
+-- 5. TEACHING LOGS TABLE
 CREATE TABLE teaching_logs (
     log_id INT PRIMARY KEY AUTO_INCREMENT,
     schedule_id INT NOT NULL,
     staff_id INT NOT NULL,
-    topics_covered TEXT NOT NULL,
-    actual_start_time TIME NOT NULL,
-    actual_end_time TIME NOT NULL,
-    hours_completed DECIMAL(5,2) NOT NULL,
-    remark TEXT,
-    status ENUM('Pending', 'Approved', 'Rejected') NOT NULL DEFAULT 'Pending',
+    topics_covered TEXT,
+    actual_start_time TIME,
+    actual_end_time TIME,
+    hours_completed DECIMAL(5,2),
+    remarks TEXT,
+    status ENUM('PENDING', 'APPROVED', 'REJECTED') DEFAULT 'PENDING',
     reviewed_by INT,
     rejection_reason TEXT,
-    reviewed_at TIMESTAMP NULL DEFAULT NULL,
-    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT fk_logs_schedule FOREIGN KEY (schedule_id) REFERENCES schedules(schedule_id),
-    CONSTRAINT fk_logs_staff FOREIGN KEY (staff_id) REFERENCES users(user_id),
-    CONSTRAINT fk_logs_reviewer FOREIGN KEY (reviewed_by) REFERENCES users(user_id),
-    CONSTRAINT chk_logs_time CHECK (actual_end_time > actual_start_time),
-    CONSTRAINT chk_logs_hours CHECK (hours_completed >= 0)
+    reviewed_at TIMESTAMP NULL,
+    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (schedule_id) REFERENCES schedules(schedule_id),
+    FOREIGN KEY (staff_id) REFERENCES users(user_id),
+    FOREIGN KEY (reviewed_by) REFERENCES users(user_id)
 );
 
--- 1. Users 
-INSERT INTO users (name, email, password, phone, designation, role, status) VALUES
-('Rohan Deshmukh', 'rohan.admin@cms.edu', '$2b$10$hash_admin_01', '9822011001', 'Academic Coordinator', 'Admin', 'Active'),
-('Priya Kulkarni', 'priya.k@cms.edu', '$2b$10$hash_staff_02', '9822011002', 'Senior Faculty - MERN', 'Staff', 'Active'),
-('Amit Joshi', 'amit.j@cms.edu', '$2b$10$hash_staff_03', '9822011003', 'Assistant Professor - AI/DS', 'Staff', 'Active'),
-('Sneha Patil', 'sneha.p@cms.edu', '$2b$10$hash_staff_04', '9822011004', 'Lab Instructor - Cloud', 'Staff', 'Active'),
-('Vikram Sawant', 'vikram.s@cms.edu', '$2b$10$hash_staff_05', '9822011005', 'Visiting Faculty - SQL', 'Staff', 'Inactive');
+INSERT INTO teaching_logs
+(schedule_id, staff_id, topics_covered,
+ actual_start_time, actual_end_time, hours_completed,
+ remarks, status, reviewed_by, reviewed_at)
+VALUES
+(1, 2, 'Java introduction and basic syntax',
+ '09:00:00', '11:00:00', 2.00,
+ 'Session completed successfully', 'APPROVED', 1, NOW()),
 
--- 2. Courses 
-INSERT INTO courses (course_name, description, start_date, end_date, total_planned_hours, status) VALUES
-('Full Stack MERN Bootcamp', 'Hands-on training in MongoDB, Express, React, and Node.js.', '2026-10-01', '2026-12-30', 120.00, 'Active'),
-('Data Science & ML Foundations', 'Python analytics, statistics, SQL, and supervised learning.', '2026-08-15', '2026-11-30', 90.00, 'Completed'),
-('Cloud & DevOps Essentials', 'Linux, Docker, CI/CD pipelines, and cloud deployment.', '2026-11-01', '2027-02-15', 75.00, 'Active');
+(2, 2, 'Classes and Objects in Java',
+ '11:00:00', '13:00:00', 2.00,
+ 'Practical session completed', 'PENDING', NULL, NULL),
 
--- 3. Modules 
-INSERT INTO modules (course_id, module_name, description, planned_hours, status) VALUES
-(1, 'Node.js & Express REST APIs', 'Routing, middleware, JWT auth, and MySQL/Mongo integration.', 40.00, 'Ongoing'),
-(1, 'React 19 Frontend Architecture', 'Components, hooks, state management, and Bootstrap UI.', 45.00, 'Ongoing'),
-(2, 'Relational SQL & Query Tuning', 'Joins, indexing, transactions, and reporting queries.', 30.00, 'Completed'),
-(2, 'Exploratory Data Analysis', 'Pandas, NumPy, visualization, and feature engineering.', 35.00, 'Completed'),
-(3, 'Containerization with Docker', 'Dockerfiles, volumes, networks, and Compose.', 35.00, 'Upcoming'),
-(3, 'GitHub Actions & Deployment', 'Automated testing, build artifacts, and cloud hosting.', 40.00, 'Ongoing');
+(3, 3, 'Introduction to Python programming',
+ '09:00:00', '11:00:00', 2.00,
+ 'Students understood basic concepts', 'APPROVED', 1, NOW());
 
--- 4. Schedules 
-INSERT INTO schedules (course_id, module_id, staff_id, schedule_date, start_time, end_time,session_type, topic, status, created_by) VALUES
-(1, 1, 2, '2026-12-10', '09:30:00', '11:30:00', 'LECTURE', 'Async/Await and Error Handling in Express', 'COMPLETED', 1),
-(1, 2, 2, '2026-12-14', '14:00:00', '16:30:00', 'LAB', 'Building Dynamic Lists and Forms in React', 'COMPLETED', 1),
-(2, 3, 5, '2026-11-12', '10:00:00', '12:00:00', 'LECTURE', 'Foreign Keys and Multi-Table Joins', 'COMPLETED', 1),
-(2, 4, 3, '2026-11-18', '11:00:00', '13:00:00', 'WORKSHOP', 'Data Cleaning with Pandas', 'COMPLETED', 1),
-(3, 5, 4, '2026-12-26', '09:00:00', '11:00:00', 'LAB', 'Multi-Stage Builds and Volume Mounting', 'SCHEDULED', 1),
-(1, 1, 2, '2026-12-22', '15:00:00', '16:30:00', 'REVIEW', 'API Code Review & Mock Viva', 'CANCELLED', 1);
 
--- 5. Teaching Logs 
-INSERT INTO teaching_logs (
-    schedule_id, staff_id, topics_covered, actual_start_time, actual_end_time,
-    hours_completed, remark, status, reviewed_by, rejection_reason, reviewed_at
-) VALUES
-(1, 2, 'Covered try/catch middleware, centralized error handler, and mysql2 pools.', '09:35:00', '11:35:00', 2.00, 'High student participation', 'Approved', 1, NULL, '2026-12-10 17:15:00'),
-(2, 2, 'Implemented controlled inputs, edit mode, and delete actions.', '14:00:00', '16:15:00', 2.25, 'Finished 15 mins early after Q&A', 'Pending', NULL, NULL, NULL),
-(3, 5, 'Walked through INNER/LEFT JOINs and CHECK constraints.', '10:00:00', '11:15:00', 1.25, 'Lab projector downtime for 30 mins', 'Rejected', 1, 'Hours do not match scheduled 2.00h slot; attach session note.', '2026-11-13 10:00:00'),
-(4, 3, 'Handled missing values, duplicates, and groupby aggregations.', '11:00:00', '13:05:00', 2.00, 'All learners completed notebook', 'Approved', 1, NULL, '2026-11-19 09:30:00');
-
-SELECT * FROM users;
-
+-- 6. DISPLAY TABLE RECORDS
 SELECT * FROM courses;
 
 SELECT * FROM modules;
 
+SELECT * FROM users;
+
 SELECT * FROM schedules;
 
 SELECT * FROM teaching_logs;
-
-
-
