@@ -5,8 +5,15 @@ const staffRouter = require("./routes/user")
 const courseRouter = require("./routes/course")
 const moduleRouter = require("./routes/module")
 const scheduleRouter = require("./routes/schedule")
+<<<<<<< Updated upstream
 const logRouter = require("./routes/logs")
 const staffDashboardRouter = require("./routes/staffDashboard")
+=======
+
+const logRouter = require("./routes/logs")
+const staffDashboardRouter = require("./routes/staffDashboard")
+
+>>>>>>> Stashed changes
 const weeklyScheduleRouter = require("./routes/WeeklySchedule");
 const dashboard = require("./routes/adminDashboard");
 
@@ -22,6 +29,10 @@ app.use("/dashboard",staffDashboardRouter)
 app.use("/schedule", weeklyScheduleRouter);
 app.use("/dashboard", dashboard);
 
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
 app.listen(process.env.PORT,(err)=>{
     
     console.log(`Server is running at ${process.env.PORT}`)
