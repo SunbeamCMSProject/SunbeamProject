@@ -1,11 +1,11 @@
 
 const express = require("express")
-
+const { authenticate, authorize } = require("../middleware/auth")
 const db = require("../utils/db")
 const router = express.Router()
 
 // get my teaching logs
-router.get("/my", async (req,res) => {
+router.get("/my", authenticate, authorize('staff'), async (req,res) => {
     const sql = "SELECT * FROM teaching_logs WHERE staff_id =?"
 
     const [result] = await db.execute(sql,[req.query.staff_id])
@@ -17,7 +17,7 @@ router.get("/my", async (req,res) => {
 })
 
 // get all teaching logs
-router.get("/all-logs", async (req,res) => {
+router.get("/all", authenticate, authorize('admin'), async (req,res) => {
     const sql = "SELECT * FROM teaching_logs"
 
     const [result] = await db.execute(sql)
@@ -29,7 +29,7 @@ router.get("/all-logs", async (req,res) => {
 })
 
 // get teaching log by id
-router.get("/:logId", async (req,res) => {
+router.get("/:logId", authenticate, authorize('admin', 'staff'), async (req,res) => {
     const sql = "SELECT * FROM teaching_logs WHERE log_id = ?"
 
     const [result] = await db.execute(sql,[req.params.logId])
@@ -41,7 +41,7 @@ router.get("/:logId", async (req,res) => {
 })
 
 // add teaching log
-router.post("/add", async (req,res) => {
+router.post("/add", authenticate, authorize('staff'), async (req,res) => {
     const sql = "INSERT INTO teaching_logs(schedule_id, staff_id, topics_covered, actual_start_time, actual_end_time, hours_completed, remark) VALUES(?,?,?,?,?,?,?)"
 
     const {schedule_id, staff_id, topics_covered, actual_start_time, actual_end_time, hours_completed, remark} = req.body
@@ -55,7 +55,7 @@ router.post("/add", async (req,res) => {
 })
 
 // update teaching log
-router.put("/:logId", async (req,res) => {
+router.put("/:logId", authenticate, authorize('staff'), async (req,res) => {
     const sql = "UPDATE teaching_logs SET topics_covered = ?, actual_start_time = ?, actual_end_time = ?, hours_completed = ?, remark = ?, status = 'Pending' WHERE log_id = ? AND staff_id = ? AND status IN ('Pending','Rejected')"
 
     const {topics_covered, actual_start_time, actual_end_time, hours_completed, remark, staff_id} = req.body
@@ -69,7 +69,7 @@ router.put("/:logId", async (req,res) => {
 })
 
 // delete teaching log
-router.delete("/:logId", async (req,res) => {
+router.delete("/:logId", authenticate, authorize('staff'), async (req,res) => {
     const sql = "DELETE FROM teaching_logs WHERE log_id = ? AND staff_id = ? AND status IN ('Pending','Rejected')"
 
     const [result] = await db.execute(sql,[req.params.logId,req.body.staff_id])
@@ -81,7 +81,7 @@ router.delete("/:logId", async (req,res) => {
 })
 
 // review teaching log
-router.put("/:logId/review", async (req, res) => {
+router.put("/:logId/review", authenticate, authorize('admin'), async (req, res) => {
     try {
         const { status, rejectionReason } = req.body;
 

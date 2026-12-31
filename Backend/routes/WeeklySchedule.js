@@ -1,9 +1,11 @@
 
 const express = require("express");
 const db = require("../utils/db");
-
+const { authenticate, authorize } = require("../middleware/auth")
 const router = express.Router();
-router.post("/weekly/add", async (req, res) => {
+
+
+router.post("/weekly/add", authenticate, authorize('admin'), async (req, res) => {
     const connection = await db.getConnection();
     try {
         const {
@@ -137,7 +139,7 @@ router.post("/weekly/add", async (req, res) => {
         connection.release();
     }
 });
-router.get("/weekly/all", async (req, res) => {
+router.get("/weekly/all", authenticate, authorize('admin'), async (req, res) => {
     try {
         const [rows] = await db.execute(
             `SELECT
@@ -156,7 +158,7 @@ router.get("/weekly/all", async (req, res) => {
         res.status(500).send(error.message);
     }
 });
-router.get("/weekly/:weeklyScheduleId", async (req, res) => {
+router.get("/weekly/:weeklyScheduleId", authenticate, authorize('admin'), async (req, res) => {
     try {
         const { weeklyScheduleId } = req.params;
         const [rows] = await db.execute(
@@ -180,7 +182,7 @@ router.get("/weekly/:weeklyScheduleId", async (req, res) => {
         res.status(500).send(error.message);
     }
 });
-router.put("/weekly/:weeklyScheduleId", async (req, res) => {
+router.put("/weekly/:weeklyScheduleId", authenticate, authorize('admin'), async (req, res) => {
     try {
         const { weeklyScheduleId } = req.params;
         const {
@@ -227,7 +229,7 @@ router.put("/weekly/:weeklyScheduleId", async (req, res) => {
         res.status(500).send(error.message);
     }
 });
-router.delete("/weekly/:weeklyScheduleId", async (req, res) => {
+router.delete("/weekly/:weeklyScheduleId", authenticate, authorize('admin'), async (req, res) => {
     try {
         const { weeklyScheduleId } = req.params;
 

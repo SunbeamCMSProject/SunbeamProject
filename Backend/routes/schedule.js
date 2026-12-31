@@ -1,11 +1,11 @@
 const express = require("express")
 const dotenv = require("dotenv")
-
 const db = require("../utils/db")
+const { authenticate, authorize } = require("../middleware/auth")
 const { success, error } = require("../utils/apiResponse")
 const router = express.Router()
 
-router.get("/all",async (req,res)=>{
+router.get("/all", authenticate, authorize('admin'), async (req,res)=>{
     const sql = `SELECT
                 s.schedule_id,
                 s.schedule_date,
@@ -31,7 +31,7 @@ router.get("/all",async (req,res)=>{
         res.json({success : result})
 })
 
-router.get("/my",async (req,res)=>{
+router.get("/my", authenticate, authorize('staff'), async (req,res)=>{
     const sql = `SELECT
                 s.schedule_id,
                 s.schedule_date,
@@ -58,7 +58,7 @@ router.get("/my",async (req,res)=>{
     }
 })
 
-router.get("/:scheduleId",async (req,res)=>{
+router.get("/:scheduleId", authenticate, authorize('admin', 'staff'), async (req,res)=>{
     const sql = "SELECT * FROM schedules WHERE schedule_id = ?"
     const [result] = await db.execute(sql,[req.params.scheduleId])
     if (result[0])
@@ -69,7 +69,7 @@ router.get("/:scheduleId",async (req,res)=>{
     }
 })
 
-router.post("/add",async (req,res)=>{
+router.post("/add", authenticate, authorize('admin'), async (req,res)=>{
     const sql = "INSERT INTO schedules(course_id, module_id, staff_id, schedule_date, start_time, end_time,session_type, topic, status, created_by) VALUES(?,?,?,?,?,?,?,?,?,?)"
     const {course_id, module_id, staff_id, schedule_date, start_time, end_time,session_type, topic, status, created_by} = req.body
     const [result] = await db.execute(sql,[course_id, module_id, staff_id, schedule_date, start_time, end_time,session_type, topic, status, created_by])
@@ -79,7 +79,7 @@ router.post("/add",async (req,res)=>{
         res.json({error:("Failure in Schedule saving")})
 })
 
-router.put("/:scheduleId",async (req,res)=>{
+router.put("/:scheduleId", authenticate, authorize('admin'), async (req,res)=>{
     const sql = "UPDATE schedules SET course_id = ?, module_id = ?, staff_id = ?, schedule_date = ?, start_time = ?, end_time = ?,session_type = ?, topic = ?, status = ?, created_by = ? WHERE schedule_id = ?"
     const {course_id, module_id, staff_id, schedule_date, start_time, end_time,session_type, topic, status, created_by} = req.body
     const [result] = await db.execute(sql,[course_id, module_id, staff_id, schedule_date, start_time, end_time,session_type, topic, status, created_by,req.params.scheduleId])
@@ -89,7 +89,7 @@ router.put("/:scheduleId",async (req,res)=>{
         res.json({error:("Failure in Schedule updating")})
 })
 
-router.delete("/:scheduleId",async (req,res)=>{
+router.delete("/:scheduleId", authenticate, authorize('admin'), async (req,res)=>{
     const sql = "DELETE FROM schedules WHERE schedule_id = ?"
     const [result] = await db.execute(sql,[req.params.scheduleId])
     if(result.affectedRows === 1)

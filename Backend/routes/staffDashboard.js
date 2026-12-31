@@ -2,10 +2,10 @@
 const express = require("express");
 const db = require("../utils/db");
 const { success, error } = require("../utils/apiResponse");
-
+const { authenticate, authorize } = require("../middleware/auth")
 const router = express.Router();
 
-router.get("/staff", async (req, res) => {
+router.get("/staff", authenticate, authorize('staff'), async (req, res) => {
 
     try {
 
