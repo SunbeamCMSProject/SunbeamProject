@@ -1,0 +1,29 @@
+$kind: http-request
+url: http://localhost:3000/schedule/add
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"course_id\":1,\r
+
+    \    \"module_id\":1,\r
+
+    \    \"user_id\":2,\r
+
+    \    \"schedule_date\":\"2027-01-11\",\r
+
+    \    \"start_time\":\"10:00\",\r
+
+    \    \"end_time\":\"12:00\",\r
+
+    \    \"session_type\":\"LECTURE\",\r
+
+    \    \"topic\":\"React Components\",\r
+
+    \    \"status\":\"scheduled\",\r
+
+    \    \"created_by\" : 2\r
+
+    }"
+order: 5000

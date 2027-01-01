@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:3000/module/add
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"course_id\":1,\r
+
+    \    \"module_name\":\"Introduction to React\",\r
+
+    \    \"description\":\"React fundamentals and components\",\r
+
+    \    \"planned_hours\":25,\r
+
+    \    \"status\":\"upcoming\"\r
+
+    }"
+order: 5000

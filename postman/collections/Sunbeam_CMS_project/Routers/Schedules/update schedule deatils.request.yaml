@@ -1,0 +1,29 @@
+$kind: http-request
+url: http://localhost:3000/schedule/4
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"course_id\": 1,\r
+
+    \    \"module_id\": 1,\r
+
+    \    \"user_id\": 3,\r
+
+    \    \"schedule_date\": \"2027-01-11\",\r
+
+    \    \"start_time\": \"14:00\",\r
+
+    \    \"end_time\": \"16:00\",\r
+
+    \    \"session_type\": \"lab\",\r
+
+    \    \"topic\": \"React Hooks\",\r
+
+    \    \"status\": \"scheduled\",\r
+
+    \    \"created_by\" : 1\r
+
+    }\r\n"
+order: 3000
