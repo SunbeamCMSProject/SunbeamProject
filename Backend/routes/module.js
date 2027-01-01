@@ -1,11 +1,11 @@
 const express = require("express")
 const dotenv = require("dotenv")
-
+const {authenticate, authorize} = require('./auth')
 const db = require("../utils/db")
 const { success, error } = require("../utils/apiResponse")
 const router = express.Router()
 
-router.get("/course/:courseId",async (req,res)=>{
+router.get("/course/:courseId",authenticate,authorize(["admin","staff"]),async (req,res)=>{
     const sql = "SELECT * FROM modules WHERE course_id = ?"
     const [result] = await db.execute(sql,[req.params.courseId])
     if (result[0])
