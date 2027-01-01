@@ -31,8 +31,10 @@ router.get("/all", authenticate, authorize('admin'), async (req,res)=>{
         res.json({success : result})
 })
 
-router.get("/my", authenticate, authorize('staff'), async (req,res)=>{
+router.get("/my", authenticate, authorize('staff'), async (req, res) => {
+    const staff_id = req.user.id;
     const sql = `SELECT
+                sa.staff_id,
                 s.schedule_id,
                 s.schedule_date,
                 s.start_time,
@@ -42,21 +44,21 @@ router.get("/my", authenticate, authorize('staff'), async (req,res)=>{
                 s.status,
                 c.course_name,
                 m.module_name
-            FROM schedule_assignments as sa
+            FROM schedule_assignments AS sa
             JOIN schedules s ON sa.schedule_id = s.schedule_id
             JOIN courses c ON s.course_id = c.course_id
             JOIN modules m ON s.module_id = m.module_id
-            ORDER BY s.schedule_date DESC, s.start_time ASC
-            `;
-    
-    const [result] = await db.execute(sql)
-    if (result[0])
-    {
-        res.json({success : result})
-    }else{
-         res.json({error : "Schedule Deatails doesn't exist!"})
+            WHERE sa.staff_id = ?
+            ORDER BY s.schedule_date DESC, s.start_time ASC`;
+
+    const [result] = await db.execute(sql, [staff_id]);
+
+    if (result.length > 0) {
+        res.json({ success: result });
+    } else {
+        res.json({ error: "No schedules assigned to this staff member!" });
     }
-})
+});
 
 router.get("/:scheduleId", authenticate, authorize('admin', 'staff'), async (req,res)=>{
     const sql = "SELECT * FROM schedules WHERE schedule_id = ?"
@@ -80,9 +82,9 @@ router.post("/add", authenticate, authorize('admin'), async (req,res)=>{
 })
 
 router.put("/:scheduleId", authenticate, authorize('admin'), async (req,res)=>{
-    const sql = "UPDATE schedules SET course_id = ?, module_id = ?, staff_id = ?, schedule_date = ?, start_time = ?, end_time = ?,session_type = ?, topic = ?, status = ?, created_by = ? WHERE schedule_id = ?"
-    const {course_id, module_id, staff_id, schedule_date, start_time, end_time,session_type, topic, status, created_by} = req.body
-    const [result] = await db.execute(sql,[course_id, module_id, staff_id, schedule_date, start_time, end_time,session_type, topic, status, created_by,req.params.scheduleId])
+    const sql = "UPDATE schedules SET course_id = ?, module_id = ?, staff_id = ?, schedule_date = ?, start_time = ?, end_time = ?,session_type = ?, topic = ?, status = ? WHERE schedule_id = ?"
+    const {course_id, module_id, staff_id, schedule_date, start_time, end_time,session_type, topic, status} = req.body
+    const [result] = await db.execute(sql,[course_id, module_id, staff_id, schedule_date, start_time, end_time,session_type, topic, status,req.params.scheduleId])
     if(result.affectedRows === 1)
         res.json({success:("Daily Schedule updated successfully")})
     else
