@@ -234,5 +234,7 @@ ALTER TABLE schedules
    
 show tables;
    
-    
+select * from users;
+   
+   
 select * from schedules;

@@ -3,9 +3,8 @@ const db = require('../utils/db')
 const {success, error} = require('../utils/apiResponse')
 const {authenticate, authorize} = require('../middleware/auth')
 const bcrypt = require('bcrypt')
-
-
 const router = express.Router()
+
 
 router.post('/add', authenticate, authorize('admin'), async(req, res) => {
     const {name, email, password, phone, designation} = req.body
@@ -20,19 +19,14 @@ router.post('/add', authenticate, authorize('admin'), async(req, res) => {
 })
 
 router.get('/all', authenticate, authorize('admin'), async (req, res) => {
-    // const query = "SELECT * FROM users";
-    // const[result] = await db.execute(query)
-    // res.json(result)
-
     const sql = "SELECT * FROM users"
     const [rows] = await db.execute(sql)
-    const user = {...rows[0], password: "*********"}
-    //delete user["passwd"]
-    res.json(user)
-
-
+    const users = rows.map(({ password, ...rest }) => ({
+        ...rest,
+        password: "*********"
+    }))
+    res.json(success(users))
 })
-
 
 router.get('/:staffId', authenticate, authorize('admin'), async (req, res) => {
     const query = "SELECT * FROM users WHERE user_id=?";
