@@ -26,6 +26,9 @@ router.get('/all', authenticate, authorize('admin'), async (req, res) => {
         password: "*********"
     }))
     res.json(success(users))
+    rows.map(row => ({...row, password: "*********"}))
+    //delete user["passwd"]
+    res.json(rows)
 })
 
 router.get('/:staffId', authenticate, authorize('admin'), async (req, res) => {
