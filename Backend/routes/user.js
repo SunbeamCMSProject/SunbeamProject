@@ -7,12 +7,12 @@ const router = express.Router()
 
 
 router.post('/add', authenticate, authorize('admin'), async(req, res) => {
-    const {name, email, password, phone, designation} = req.body
+    const {name, email, password, phone, designation, role} = req.body
     const hashedPassword = await bcrypt.hash(password, 10)
-    const query ="INSERT INTO users(name, email, password, phone, designation) VALUES (?, ?, ?, ?, ?)"
-    const [result] = await db.execute(query, [name, email, hashedPassword, phone, designation])
+    const query ="INSERT INTO users(name, email, password, phone, designation, role) VALUES (?, ?, ?, ?, ?, ?)"
+    const [result] = await db.execute(query, [name, email, hashedPassword, phone, designation, role])
     if(result.affectedRows === 1){
-        res.json(success({name, designation}))
+        res.json(success({name, designation, role}))
     }else{
         res.json(error("Staff not saved..."))
     }
